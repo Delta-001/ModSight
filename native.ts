@@ -189,3 +189,5 @@ export async function applyUpdate(): Promise<UpdateResult> {
     // native.ts tourne dans le processus principal : il faut redémarrer Discord pour le recharger
     return { ok: true, needsRestart: changed.includes("native.ts") };
 }
+
+export { emitBridgeEvent, focusDiscord, nextRequests, respond, startBridge, stopBridge } from "./bridgeServer";

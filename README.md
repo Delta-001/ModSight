@@ -170,6 +170,18 @@ C'est le webhook qui écrit dans le salon, pas ton compte : ce n'est pas un self
 
 Garde les URL des webhooks secrètes : toute personne qui en a une peut écrire dans le salon. Elles ne sont pas incluses dans l'export JSON.
 
+## App ModSight Desktop (overlay)
+
+[ModSight Desktop](https://github.com/Delta-001/ModSight-Desktop) est une petite app (Mac et Windows) qui reste au premier plan sous forme de pastille. Glisse un message, un avatar ou un membre de la liste depuis Discord sur la pastille : elle s'ouvre avec la fiche du membre, la préparation de sanction, son historique et ses preuves.
+
+Pour la relier à Discord : Réglages Discord → Vencord → Plugins → ModSight → **Pont local pour l'app ModSight Desktop**. Ce pont :
+- n'écoute que sur `127.0.0.1` (jamais sur le réseau), avec un jeton aléatoire écrit dans le dossier de données de l'utilisateur (`ModSight/bridge.json`), relu par l'app ;
+- refuse toute requête venant d'une page web ;
+- ne fait aucun appel à l'API Discord : il lit ce que Discord a déjà en mémoire et les données ModSight. « Insérer » colle la commande dans #sanction comme la fenêtre de sanction, et c'est toujours toi qui appuies sur Entrée ;
+- est désactivé par défaut : rien n'écoute tant que l'option est coupée.
+
+Le bouton **💬 Messages** de l'app ouvre la Mod View de Discord sur l'historique des messages du membre (il faut les droits de modération sur le serveur).
+
 ## Variables des modèles
 
 Elles sont utilisables dans les commandes des actions et dans le modèle de rapport.

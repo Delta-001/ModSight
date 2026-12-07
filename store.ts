@@ -138,6 +138,12 @@ export async function replaceData(next: ModSightData) {
     await flushData();
 }
 
+/** Appelé à chaque changement des données ; renvoie la fonction de désabonnement */
+export function onDataChange(listener: () => void) {
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+}
+
 export function useData<T>(selector: (d: ModSightData) => T): T {
     const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
     useEffect(() => {

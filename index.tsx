@@ -18,13 +18,14 @@ import definePlugin from "@utils/types";
 import { Channel, Guild, Message, User } from "@vencord/discord-types";
 import { Menu, SelectedGuildStore, showToast, Tooltip, UserStore, useStateFromStores, VoiceStateStore } from "@webpack/common";
 
+import { notifyBridgeChange, startBridge, stopBridge } from "./bridge";
 import { cacheWatchedMessage, captureEvidence, clearMessageCache, onMessageDeleted, revokeAttachmentUrls } from "./capture";
 import { openPanel } from "./components/Panel";
 import { openSanctionModal } from "./components/SanctionModal";
 import { openWatchModal } from "./components/WatchReasonModal";
 import { clearRelay, relayDeleted, relayEvidence, relayMember, relayMessage, relayVoice, relayWatch } from "./relay";
 import { isModGuild, migrateCategories, settings } from "./settings";
-import { flushData, getData, isLoaded, loadData, MAX_VOICE_HISTORY, patchWatched, unwatch, useData, WatchEntry } from "./store";
+import { flushData, getData, isLoaded, loadData, MAX_VOICE_HISTORY, onDataChange, patchWatched, unwatch, useData, WatchEntry } from "./store";
 import { avatarUrl, channelName, cl, displayName, goToChannel } from "./utils";
 
 // Menus contextuels
@@ -102,6 +103,8 @@ const guildMenu: NavContextMenuPatchCallback = (children, { guild }: { guild?: G
         </Menu.MenuGroup>
     );
 };
+
+let unsubscribeData: (() => void) | undefined;
 
 // Notifications et suivi des membres surveillés
 
@@ -325,10 +328,18 @@ export default definePlugin({
         // Au lancement de Discord, l'état vocal n'est connu qu'à CONNECTION_OPEN
         if (UserStore.getCurrentUser()) syncVoiceStates();
         window.addEventListener("beforeunload", flushData);
+        if (settings.store.bridgeEnabled) void startBridge();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        unsubscribeData = onDataChange(() => {
+            clearTimeout(timer);
+            timer = setTimeout(notifyBridgeChange, 300);
+        });
     },
 
     stop() {
         window.removeEventListener("beforeunload", flushData);
+        unsubscribeData?.();
+        void stopBridge();
         flushData();
         revokeAttachmentUrls();
         clearMessageCache();

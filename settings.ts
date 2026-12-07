@@ -8,6 +8,7 @@ import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
 import { React } from "@webpack/common";
 
+import { startBridge, stopBridge } from "./bridge";
 import { UpdateSection } from "./components/UpdateSection";
 
 /** Commande slash d'un bot (DraftBot…), pré-remplie puis collée par l'utilisateur */
@@ -156,6 +157,12 @@ export const settings = definePluginSettings({
     relayThreads: {
         type: OptionType.CUSTOM,
         default: {} as Record<string, boolean>
+    },
+    bridgeEnabled: {
+        type: OptionType.BOOLEAN,
+        description: "Pont local pour l'app ModSight Desktop (127.0.0.1 uniquement, jeton aléatoire). Désactivé : rien n'écoute.",
+        default: false,
+        onChange: (enabled: boolean) => void (enabled ? startBridge() : stopBridge())
     },
     update: {
         type: OptionType.COMPONENT,
